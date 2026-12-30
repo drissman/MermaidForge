@@ -1,229 +1,91 @@
-# 🚀 MermaidForge - Guide de Mise à Jour et GitHub
+# Construction et publication
 
-## 📋 Vous avez déjà un dossier MermaidForge incomplet
+## Cibles vérifiées
 
-**Ce guide vous aide à compléter votre projet existant et le pousser sur GitHub.**
+La v1.1.0 est construite et installée sous Ubuntu 26.10 `amd64`. Tauri reste multiplateforme, mais chaque artefact Windows ou macOS doit être construit et testé sur son système cible avant publication.
 
----
-
-## Étape 1 : Copier les nouveaux fichiers (5 min)
-
-### A. Extraction de l'archive
-
-Vous avez reçu **MermaidForge-Complete.tar.gz** contenant tous les fichiers manquants.
-
-**Dans WSL2 Ubuntu** :
+## Préparer Ubuntu
 
 ```bash
-# Aller dans votre dossier MermaidForge existant
-cd /mnt/c/Users/bxzn0117/MermaidForge
-
-# Copier l'archive ici
-cp ~/Downloads/MermaidForge-Complete.tar.gz .
-
-# Extraire (va compléter ce qui manque)
-tar -xzf MermaidForge-Complete.tar.gz --strip-components=1
-
-# Vérifier que les dossiers src/ et src-tauri/ existent maintenant
-ls -la
+sudo apt update
+sudo apt install build-essential libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf
 ```
 
-**Résultat attendu** :
-```
-✅ src/                  (nouveau)
-✅ src-tauri/            (nouveau)
-✅ public/               (nouveau)
-✅ package.json          (déjà existant)
-✅ README.md             (déjà existant)
-```
-
----
-
-## Étape 2 : Installer les dépendances (10 min)
-
-**Dans WSL2 Ubuntu** :
+Installer Node.js 22.12+ et Rust stable, puis :
 
 ```bash
-cd /mnt/c/Users/bxzn0117/MermaidForge
-
-# Installer dépendances Node.js (déjà fait normalement)
-npm install
-
-# Vérifier que Rust est installé
-rustc --version
-
-# Si Rust n'est pas installé :
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-source ~/.cargo/env
+git clone https://github.com/drissman/MermaidForge.git
+cd MermaidForge
+npm ci
 ```
 
----
-
-## Étape 3 : Tester en mode dev (5 min)
-
-**Dans WSL2 Ubuntu** :
+## Gates obligatoires
 
 ```bash
-cd /mnt/c/Users/bxzn0117/MermaidForge
-
-# Lancer en mode développement
-npm run tauri dev
+npm audit
+npm run lint
+npm run format:check
+npm test
+npm run build
+cd src-tauri
+cargo fmt --check
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
 ```
 
-**✅ Si une fenêtre s'ouvre avec l'interface MermaidForge : SUCCÈS !**
+Les fichiers `package-lock.json` et `src-tauri/Cargo.lock` sont versionnés. Ne pas utiliser `npm install` ou `cargo update` juste avant une release sans réexaminer les changements de dépendances.
 
-**❌ Si erreur** : Copiez l'erreur complète et contactez-moi.
+## Construire le `.deb`
 
-Fermez la fenêtre (Ctrl+C dans le terminal pour arrêter).
-
----
-
-## Étape 4 : Pousser sur GitHub (15 min)
-
-### A. Vérifier Git
-
-**Dans WSL2 Ubuntu** :
+Depuis la racine :
 
 ```bash
-cd /mnt/c/Users/bxzn0117/MermaidForge
-
-# Vérifier status Git
-git status
-
-# Si erreur "not a git repository"
-git init
+npm run tauri:build -- --bundles deb
 ```
 
-### B. Configurer Git (si pas déjà fait)
+Le paquet est produit dans :
+
+```text
+src-tauri/target/release/bundle/deb/MermaidForge_1.1.0_amd64.deb
+```
+
+Vérifier sans installer :
 
 ```bash
-git config --global user.name "Driss NAAMANE"
-git config --global user.email "drissman@gmail.com"
+dpkg-deb -f src-tauri/target/release/bundle/deb/MermaidForge_1.1.0_amd64.deb
+apt-get -s install ./src-tauri/target/release/bundle/deb/MermaidForge_1.1.0_amd64.deb
 ```
 
-### C. Ajouter tous les fichiers
+Puis installer et tester :
 
 ```bash
-# Ajouter tous les nouveaux fichiers
-git add .
-
-# Vérifier ce qui sera commité
-git status
-
-# Commit
-git commit -m "feat: Add complete source code (React frontend + Rust backend)"
+sudo apt install ./src-tauri/target/release/bundle/deb/MermaidForge_1.1.0_amd64.deb
+mermaidforge
 ```
 
-### D. Créer le repo sur GitHub
+Tests manuels minimaux : aperçu SVG, aperçu PNG, export, seconde exportation du même nom, ouverture `.mmd`, lot contenant un fichier valide et un fichier invalide. Aucune requête vers un service de conversion ne doit être nécessaire.
 
-**Option 1 : Via GitHub Desktop (RECOMMANDÉ pour débutant)**
-
-1. **Ouvrir GitHub Desktop** (application Windows)
-2. **File → Add Local Repository**
-3. **Sélectionner** : `C:\Users\bxzn0117\MermaidForge`
-4. **Cliquer** "Publish repository"
-5. **Configurer** :
-   - Name: `MermaidForge`
-   - Description: "Convertisseur Mermaid professionnel standalone pour Windows"
-   - ✅ Keep this code private (si vous voulez privé)
-   - ⬜ Keep this code private (si vous voulez public)
-6. **Cliquer** "Publish repository"
-
-**✅ TERMINÉ ! Votre code est sur GitHub !**
-
-Vérifier : https://github.com/drissman/MermaidForge
-
----
-
-**Option 2 : Via ligne de commande** (si GitHub Desktop ne fonctionne pas)
+## Empreintes et release
 
 ```bash
-cd /mnt/c/Users/bxzn0117/MermaidForge
-
-# Créer le repo sur GitHub (remplacer TOKEN par votre Personal Access Token)
-# Obtenir token : https://github.com/settings/tokens
-
-# Ajouter remote
-git remote add origin https://github.com/drissman/MermaidForge.git
-
-# Pousser
-git branch -M main
-git push -u origin main
+sha256sum src-tauri/target/release/bundle/deb/MermaidForge_1.1.0_amd64.deb \
+  > MermaidForge_1.1.0_amd64.deb.sha256
 ```
 
----
-
-## Étape 5 : Builder la version finale (OPTIONNEL)
-
-**Si vous voulez distribuer l'application aux collègues** :
+Après revue et commit sur `main` :
 
 ```bash
-cd /mnt/c/Users/bxzn0117/MermaidForge
-
-# Build complet (Portable + Installeur)
-npm run build:all
-
-# Fichiers générés dans :
-# src-tauri/target/release/MermaidForge.exe        (Portable ~150 MB)
-# src-tauri/target/release/bundle/msi/*.msi        (Installeur ~15 MB)
-
-# Copier sur le Bureau Windows
-mkdir -p /mnt/c/Users/bxzn0117/Desktop/MermaidForge-Distribution
-cp src-tauri/target/release/MermaidForge.exe /mnt/c/Users/bxzn0117/Desktop/MermaidForge-Distribution/
-cp src-tauri/target/release/bundle/msi/*.msi /mnt/c/Users/bxzn0117/Desktop/MermaidForge-Distribution/
+git tag -a v1.1.0 -m "MermaidForge v1.1.0"
+git push origin main v1.1.0
+gh release create v1.1.0 \
+  src-tauri/target/release/bundle/deb/MermaidForge_1.1.0_amd64.deb \
+  MermaidForge_1.1.0_amd64.deb.sha256 \
+  --title "MermaidForge v1.1.0" \
+  --generate-notes
 ```
 
----
+Ne joindre que les artefacts réellement construits et testés. Ne pas republier d’anciens binaires Windows sous le numéro de la nouvelle version.
 
-## 🆘 Troubleshooting
+## CI
 
-### Erreur "src/ : No such file or directory"
-
-→ L'extraction de l'archive a échoué. Réessayez :
-
-```bash
-cd /mnt/c/Users/bxzn0117/MermaidForge
-tar -xzf MermaidForge-Complete.tar.gz --strip-components=1 --overwrite
-```
-
-### Erreur "npm: command not found"
-
-→ Node.js n'est pas installé dans WSL2 :
-
-```bash
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-sudo apt-get install -y nodejs
-```
-
-### Erreur "cargo: command not found"
-
-→ Rust n'est pas installé :
-
-```bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-source ~/.cargo/env
-```
-
-### GitHub Desktop ne voit pas le dossier
-
-→ Le dossier est dans Windows, GitHub Desktop devrait le voir.
-
-Si problème :
-1. File → Options → Git → Refresh
-2. OU utiliser la ligne de commande (Option 2)
-
----
-
-## ✅ Checklist Finale
-
-- [ ] Archive extraite dans dossier existant
-- [ ] Dossiers `src/` et `src-tauri/` présents
-- [ ] `npm install` terminé sans erreur
-- [ ] `npm run tauri dev` lance l'app
-- [ ] Git commit créé
-- [ ] Code poussé sur GitHub
-- [ ] URL GitHub fonctionne : https://github.com/drissman/MermaidForge
-
----
-
-**Besoin d'aide ? Contactez-moi avec le message d'erreur complet ! 🚀**
+`.github/workflows/ci.yml` exécute les mêmes contrôles sous Ubuntu 24.04 et publie le `.deb` comme artefact de workflow. Une release GitHub reste une action explicite.

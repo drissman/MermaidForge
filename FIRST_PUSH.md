@@ -127,7 +127,7 @@ Features:
 Stack:
 - Backend: Rust 1.75 + Tauri 2.0
 - Frontend: React 18 + TypeScript + Vite
-- Rendering: headless_chrome + Mermaid.js 10.9.0
+- Rendering: Mermaid.js embarqué + WebView Tauri
 
 Ready for distribution to Orange Business colleagues!
 ```
@@ -171,7 +171,7 @@ En haut de GitHub Desktop, vous devriez voir :
 
 Dans GitHub Desktop :
 1. **Repository → View on GitHub**
-2. Ou aller directement sur : `https://github.com/VOTRE_USERNAME/MermaidForge`
+2. Ou aller directement sur : `https://github.com/drissman/MermaidForge`
 
 ### 6.2 Ce que vous devriez voir
 

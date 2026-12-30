@@ -70,7 +70,7 @@ Dans GitHub Desktop :
 
 ### Étape 5 : Vérifier sur GitHub.com
 
-1. Aller sur `https://github.com/VOTRE_USERNAME/MermaidForge`
+1. Aller sur `https://github.com/drissman/MermaidForge`
 2. Vous devriez voir tous vos fichiers !
 
 ---
@@ -156,7 +156,7 @@ Dans GitHub Desktop :
 
 #### Méthode 1 : Via GitHub.com (Recommandé)
 
-1. **Aller sur** `https://github.com/VOTRE_USERNAME/MermaidForge`
+1. **Aller sur** `https://github.com/drissman/MermaidForge`
 2. **Cliquer sur "Releases"** (colonne de droite)
 3. **"Create a new release"**
 4. **Remplir le formulaire** :

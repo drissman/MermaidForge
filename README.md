@@ -1,304 +1,120 @@
-# 🎨 MermaidForge
+# MermaidForge
 
-**Convertisseur Mermaid professionnel standalone pour Windows**  
-*By Driss NAAMANE - Orange Business*
+Convertisseur de diagrammes Mermaid vers SVG et PNG, fonctionnant entièrement en local.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Rust](https://img.shields.io/badge/Rust-1.75+-orange.svg)](https://www.rust-lang.org)
-[![Tauri](https://img.shields.io/badge/Tauri-2.0-blue.svg)](https://tauri.app)
+[![Licence MIT](https://img.shields.io/badge/Licence-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/drissman/MermaidForge/actions/workflows/ci.yml/badge.svg)](https://github.com/drissman/MermaidForge/actions/workflows/ci.yml)
 
----
+## Pourquoi MermaidForge ?
 
-## 🚀 Fonctionnalités
+- **Aucun envoi de code sur Internet** : Mermaid.js est embarqué dans l’application.
+- **Aucun service de conversion** : ni `mermaid.ink`, ni API distante, ni Chromium externe.
+- **Desktop multiplateforme** : Tauri 2, Rust et React.
+- **Ouverture hors ligne** après installation.
 
-- ✅ **100% Standalone** : Aucune dépendance externe (Chromium embedded)
-- ✅ **Batch Processing** : Convertir des dizaines de fichiers simultanément
-- ✅ **Watch Mode** : Conversion automatique à la sauvegarde
-- ✅ **Live Editor** : Prévisualisation temps réel avec Monaco Editor
-- ✅ **Multi-formats** : SVG (transparent/light/dark) + PNG (HD/4K)
-- ✅ **Portable** : Version clé USB + Version installeur
-- ✅ **Branding Orange Business** : Thème corporate intégré
+## Fonctionnalités v1.1.0
 
----
+- Aperçu local SVG et PNG.
+- Export SVG autonome et PNG rasterisé dans la WebView.
+- Thèmes Mermaid : défaut, neutre, sombre, forêt et base.
+- Échelle de 1 à 3, dimensions personnalisées et proportions conservées.
+- Fond coloré ou transparent.
+- Ouverture, enregistrement et glisser-déposer de fichiers `.mmd`.
+- Conversion séquentielle d’un dossier, progression, annulation entre fichiers et erreurs détaillées.
+- Noms de sortie nettoyés et suffixes anti-collision : aucun export précédent n’est écrasé.
+- Raccourcis dans l’éditeur : `Ctrl+Entrée` pour exporter, `Ctrl+S` pour enregistrer la source.
 
-## 📦 Installation
+## Installation sur Ubuntu / Debian
 
-### Mode Portable (Recommandé)
+Télécharger `MermaidForge_1.1.0_amd64.deb` depuis les [releases](https://github.com/drissman/MermaidForge/releases), puis :
+
 ```bash
-1. Télécharger MermaidForge_Portable.zip depuis Releases
-2. Extraire sur votre disque ou clé USB
-3. Double-clic sur MermaidForge.exe
-4. ✅ Opérationnel !
+sudo apt install ./MermaidForge_1.1.0_amd64.deb
+mermaidforge
 ```
 
-### Mode Installé
-```bash
-1. Télécharger MermaidForge-setup.msi depuis Releases
-2. Exécuter l'installeur (droits admin requis)
-3. Lancer depuis le menu Démarrer
+Le paquet dépend de WebKit2GTK 4.1 et GTK 3, résolus automatiquement par APT.
+
+Les exports sont enregistrés dans :
+
+```text
+~/.local/share/MermaidForge/outputs/
 ```
 
----
+Sous Windows et macOS, le dossier local applicatif équivalent est utilisé.
 
-## 🛠️ Développement
+## Utilisation
 
-### Prérequis
-- **Rust** 1.75+ : https://rustup.rs
-- **Node.js** 18+ : https://nodejs.org
-- **Windows 11** avec WSL2 (optionnel mais recommandé)
+1. Coller du code Mermaid ou ouvrir un fichier `.mmd`.
+2. Choisir le thème, le format, le fond et les dimensions.
+3. Cliquer sur **Aperçu local** pour contrôler le rendu sans écrire de fichier.
+4. Cliquer sur **Exporter** pour enregistrer le résultat.
 
-### Installation des dépendances
+Pour un lot, **Convertir un dossier** traite les fichiers `.mmd` présents directement dans le dossier choisi. La récursivité n’est pas activée. Un fichier invalide n’interrompt pas les autres conversions.
+
+## Limites explicites
+
+- Sources limitées à 2 Mio chacune.
+- Exports limités à 50 Mio, 10 000 pixels par côté et 25 mégapixels.
+- Le niveau de sécurité Mermaid `strict` peut désactiver certains liens ou interactions intégrés au diagramme.
+- Pas d’export PDF, de CLI ou de surveillance automatique de fichiers dans cette version.
+
+## Développement
+
+Prérequis : Node.js 22.12+, npm 10+, Rust stable prenant en charge l’édition 2024.
 
 ```bash
-# Cloner le repo
-git clone https://github.com/VOTRE_USERNAME/MermaidForge.git
+git clone https://github.com/drissman/MermaidForge.git
 cd MermaidForge
+npm ci
+npm run tauri:dev
+```
 
-# Installer dépendances frontend
-npm install
+Dépendances de compilation Ubuntu :
 
-# Installer dépendances Rust (automatique avec cargo)
+```bash
+sudo apt install build-essential libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf
+```
+
+### Vérifications
+
+```bash
+npm run lint
+npm test
+npm run build
 cd src-tauri
-cargo build
+cargo fmt --check
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
 ```
 
-### Lancer en mode développement
+### Construction du paquet Debian
 
 ```bash
-# Depuis la racine du projet
-npm run tauri dev
+npm run tauri:build -- --bundles deb
 ```
 
-Une fenêtre s'ouvre avec hot-reload activé.
+Résultat : `src-tauri/target/release/bundle/deb/`.
 
-### Build de production
+## Architecture
 
-```bash
-# Version portable
-npm run tauri build -- --target portable
-
-# Version installeur
-npm run tauri build -- --target msi
-
-# Les deux versions
-npm run build:all
+```text
+src/
+├── App.tsx                  Interface et orchestration des conversions
+├── App.css                  Présentation responsive
+└── lib/
+    ├── diagram.ts           Mermaid local, SVG et rasterisation PNG
+    └── diagram.test.ts      Tests des dimensions et limites
+src-tauri/
+└── src/
+    ├── main.rs              Commandes Tauri et dossier applicatif
+    └── storage.rs           Validation, lecture et écriture sans écrasement
 ```
 
-**Outputs** :
-- `src-tauri/target/release/MermaidForge.exe` (Portable)
-- `src-tauri/target/release/bundle/msi/MermaidForge_1.0.0_x64.msi` (Installeur)
+Le navigateur intégré réalise le rendu. Rust ne fait aucune conversion distante : il valide les chemins, extensions, signatures SVG/PNG, tailles et écritures de fichiers. La CSP interdit les connexions autres que celles nécessaires à Tauri.
 
----
+## Contribution et licence
 
-## 📚 Architecture
+Voir [CONTRIBUTING.md](CONTRIBUTING.md), [QUICKSTART.md](QUICKSTART.md) et [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md).
 
-```
-MermaidForge/
-├── src/                      # Frontend React + TypeScript
-│   ├── App.tsx               # Layout principal
-│   ├── components/           # Composants UI
-│   │   ├── DropZone.tsx
-│   │   ├── LiveEditor.tsx
-│   │   ├── BatchPanel.tsx
-│   │   └── Settings.tsx
-│   └── styles/
-│       └── orange-theme.css
-│
-├── src-tauri/                # Backend Rust
-│   ├── src/
-│   │   ├── main.rs           # Entry point Tauri
-│   │   ├── lib.rs            # API publique
-│   │   ├── converter/        # Moteur de conversion
-│   │   │   ├── mod.rs
-│   │   │   ├── renderer.rs   # headless_chrome
-│   │   │   └── batch.rs      # Batch processing
-│   │   ├── watcher/          # File watcher
-│   │   │   └── mod.rs
-│   │   └── config/           # Configuration
-│   │       ├── mod.rs
-│   │       ├── settings.rs
-│   │       └── paths.rs
-│   └── Cargo.toml
-│
-├── .github/
-│   └── workflows/
-│       └── build.yml         # CI/CD automatique
-│
-├── docs/                     # Documentation
-│   ├── DEVELOPMENT.md
-│   └── DEPLOYMENT.md
-│
-└── README.md                 # Ce fichier
-```
-
----
-
-## 🐙 Guide GitHub Desktop (Débutants)
-
-### 1️⃣ Première fois : Cloner le repo
-
-1. **Ouvrir GitHub Desktop**
-2. **File → Clone Repository**
-3. **Onglet "URL"**
-4. Coller : `https://github.com/VOTRE_USERNAME/MermaidForge.git`
-5. Choisir dossier local : `C:\Users\Driss\Projects\MermaidForge`
-6. Cliquer **Clone**
-
-✅ Le projet est maintenant sur votre PC !
-
-### 2️⃣ Workflow quotidien
-
-#### Faire des modifications
-```
-1. Ouvrir VSCode dans le dossier MermaidForge
-2. Modifier des fichiers (ex: src/App.tsx)
-3. Sauvegarder (Ctrl+S)
-```
-
-#### Commit les changements (GitHub Desktop)
-```
-1. Ouvrir GitHub Desktop
-2. Voir la liste des fichiers modifiés (panneau gauche)
-3. Cocher les fichiers à inclure
-4. En bas à gauche :
-   - Summary : "Ajout LiveEditor component"
-   - Description : "Implémentation de l'éditeur Monaco avec preview"
-5. Cliquer "Commit to main"
-```
-
-#### Push vers GitHub
-```
-1. En haut : "Push origin" (avec une flèche ↑)
-2. Cliquer dessus
-3. ✅ Vos changements sont sur GitHub !
-```
-
-### 3️⃣ Récupérer les derniers changements
-
-Si vous travaillez depuis un autre PC :
-```
-1. Ouvrir GitHub Desktop
-2. En haut : "Fetch origin"
-3. Si changements détectés : "Pull origin"
-4. ✅ Votre code local est à jour !
-```
-
-### 4️⃣ Créer une Release
-
-```
-1. Dans GitHub Desktop : "Repository → View on GitHub"
-2. Sur GitHub.com : Onglet "Releases"
-3. "Create a new release"
-4. Tag : v1.0.0
-5. Title : MermaidForge v1.0.0 - Initial Release
-6. Upload assets :
-   - MermaidForge_Portable.zip
-   - MermaidForge-setup.msi
-7. "Publish release"
-```
-
----
-
-## 🔧 Commandes Git utiles (Terminal)
-
-```bash
-# Voir l'état des fichiers
-git status
-
-# Ajouter tous les fichiers modifiés
-git add .
-
-# Commit avec message
-git commit -m "Description du changement"
-
-# Push vers GitHub
-git push origin main
-
-# Pull depuis GitHub
-git pull origin main
-
-# Voir l'historique
-git log --oneline
-
-# Créer une branche
-git checkout -b feature/nouvelle-fonctionnalite
-
-# Revenir à main
-git checkout main
-```
-
----
-
-## 🎯 Roadmap
-
-### Version 1.0.0 (Actuelle)
-- [x] Conversion standalone .mmd → SVG/PNG
-- [x] Batch processing
-- [x] Watch mode
-- [x] Live editor
-- [x] Settings persistées
-- [x] Branding Orange Business
-
-### Version 1.1.0 (Prochaine)
-- [ ] Export PDF
-- [ ] Validation syntaxe Mermaid live
-- [ ] Templates pré-configurés
-- [ ] Multi-langue (FR/EN)
-
-### Version 2.0.0 (Future)
-- [ ] Cloud sync settings
-- [ ] Collaboration temps réel
-- [ ] Plugin Obsidian intégré
-- [ ] API REST locale
-
----
-
-## 🤝 Contribution
-
-Les contributions sont bienvenues !
-
-```bash
-1. Fork le projet
-2. Créer une branche : git checkout -b feature/amazing-feature
-3. Commit : git commit -m 'Add amazing feature'
-4. Push : git push origin feature/amazing-feature
-5. Ouvrir une Pull Request
-```
-
----
-
-## 📄 License
-
-MIT License - Voir [LICENSE](LICENSE)
-
----
-
-## 👨‍💻 Auteur
-
-**Driss NAAMANE**  
-Senior Cloud Architect @ Orange Business
-
-- 📧 Email : drissman@gmail.com
-- 💼 LinkedIn : [Votre profil]
-- 🐙 GitHub : [@VOTRE_USERNAME]
-
----
-
-## 🙏 Remerciements
-
-- [Tauri](https://tauri.app) - Framework pour apps desktop
-- [Mermaid.js](https://mermaid.js.org) - Diagramming
-- [headless_chrome](https://github.com/rust-headless-chrome/rust-headless-chrome) - Rendu Chromium
-- Orange Business - Pour le support
-
----
-
-## 📞 Support
-
-- 🐛 **Issues** : https://github.com/VOTRE_USERNAME/MermaidForge/issues
-- 📖 **Documentation** : https://github.com/VOTRE_USERNAME/MermaidForge/wiki
-- 💬 **Discussions** : https://github.com/VOTRE_USERNAME/MermaidForge/discussions
-
----
-
-**Made with ❤️ in Bretagne, France**
+Projet sous [licence MIT](LICENSE), développé par Driss NAAMANE.
